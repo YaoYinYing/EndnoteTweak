@@ -1,29 +1,52 @@
 ---
 name: endnote-library-rescue
-description: Repair messy or unstable EndNote `.enl` libraries by auditing missing and malformed fields, syncing DOI-backed records from Crossref/OpenAlex, rescuing non-DOI records by exact title match, rebuilding fragile EndNote sort indexes when bulk writes cause failures, and refreshing stale `sdb.eni` UI caches when EndNote still shows old values. Use when working on a copied EndNote library file on macOS and the goal is safe metadata repair without touching the original first.
+description: Run an end-to-end recovery workflow for messy or unstable EndNote libraries on macOS: diagnose bad desktop behavior, audit a copied `.enl`, repair DOI-backed metadata, rescue non-DOI records conservatively, rebuild fragile helper indexes when bulk writes fail, refresh stale `sdb.eni` UI caches, and safely replace the original library while preserving attachments. Use when the goal is full-library recovery rather than manual GUI cleanup.
 ---
 
-# EndNote Library Rescue
+# EndNote Library End-to-End Repair
 
-Use this skill when the task is to repair an EndNote library copy at the `.enl` level rather than fixing citations manually in the EndNote GUI.
+Use this skill when the task is to recover an EndNote library at the library level rather than fixing citations manually in the EndNote GUI.
+
+## Primary Reference
+
+Treat this as the main operating document:
+
+- [`notes/endnote_end_to_end_repair_guide.md`](../../notes/endnote_end_to_end_repair_guide.md)
 
 ## Workflow
 
-1. Work on a copied `.enl`, not the original.
-2. Close EndNote before database work.
-3. Run the audit first:
+1. Stabilize the task:
+   - confirm the exact `.enl` path
+   - confirm whether EndNote is open
+   - confirm whether the original must remain untouched
+   - confirm whether attachments in `.Data/` matter
+2. Work on a copied `.enl`, not the original.
+3. Close EndNote before database work.
+4. Run the audit first:
    - [`scripts/01_audit_endnote.sh`](../../scripts/01_audit_endnote.sh)
-4. Repair DOI-backed records in batches:
+5. Validate structural health:
+   - inspect `quick_check`
+   - inspect `integrity_check(refs_ord)`
+   - suspect helper-index damage when GUI behavior is much worse than library size suggests
+6. Apply deterministic local cleanup:
+   - malformed year normalization
+   - removal of obvious field pollution
+7. Repair DOI-backed records in batches:
    - [`scripts/02_sync_endnote_doi.py`](../../scripts/02_sync_endnote_doi.py)
-5. Rescue non-DOI leftovers only by exact title match:
+8. Rescue non-DOI leftovers only by exact title match:
    - [`scripts/03_rescue_non_doi_by_title.py`](../../scripts/03_rescue_non_doi_by_title.py)
-6. If EndNote UI still shows old values, refresh the sidecar cache:
+9. Re-run the audit after each major pass.
+10. If EndNote UI still shows old values, compare the repaired `.enl` with `My Library.Data/sdb/sdb.eni` on the same record id and refresh the sidecar cache if needed:
    - [`scripts/04_refresh_endnote_ui_cache.sh`](../../scripts/04_refresh_endnote_ui_cache.sh)
-7. Re-run the audit after each major pass.
+11. If the repaired copy is meant to replace the original, replace safely:
+   - if the working copy only repaired the `.enl`, usually keep the original `.Data/` for attachments
+   - refresh `sdb.eni` after replacement if GUI values are stale
+12. Validate in EndNote desktop with record and attachment spot checks.
 
 ## Safety Rules
 
 - Never start on the original `.enl`.
+- Treat `.enl` and `.Data/` as a pair when planning production replacement.
 - Keep single-threaded SQLite writes.
 - Parallelize metadata fetches only.
 - If bulk writes fail with apparent corruption, inspect `refs_ord` integrity and rebuild `refs_ord_keys_index`.
@@ -36,6 +59,7 @@ Use this skill when the task is to repair an EndNote library copy at the `.enl` 
 - The main hidden instability may be the helper sort index, not the core `refs` table.
 - EndNote UI may read stale data from `My Library.Data/sdb/sdb.eni`; repairing the `.enl` alone may not update what the GUI displays.
 - Modern records may legitimately lack classic issue or page data; do not assume every blank field is wrong.
+- If attachments matter and only the `.enl` was repaired, the original `.Data/` folder is often the correct attachment store to preserve.
 
 ## Batch Commands
 
@@ -75,8 +99,22 @@ zsh scripts/04_refresh_endnote_ui_cache.sh \
   "My EndNote Library copy.Data"
 ```
 
+## Replacement Guidance
+
+When promoting a repaired copy to production:
+
+- close EndNote first
+- back up the original `.enl` and `.Data/`
+- if only the `.enl` was repaired, pair it with the original `.Data/`
+- refresh `sdb.eni` from the repaired `.enl`
+- reopen EndNote and verify a few repaired records plus a few attachments
+
+Do not assume the working repair copy's `.Data/` folder is the right one unless that folder was intentionally part of the repair process.
+
 ## Read When Needed
 
+- End-to-end repair guide:
+  - [`notes/endnote_end_to_end_repair_guide.md`](../../notes/endnote_end_to_end_repair_guide.md)
 - AI-oriented method notebook:
   - [`notes/endnote_library_rescue_for_ai.md`](../../notes/endnote_library_rescue_for_ai.md)
 - Researcher collaboration notebook:

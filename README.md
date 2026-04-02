@@ -14,6 +14,7 @@ The repository preserves the reusable parts of that work:
 - operator notes
 - a Codex skill
 - ordered repair scripts
+- a full end-to-end repair guideline
 
 It intentionally excludes:
 
@@ -27,7 +28,11 @@ It intentionally excludes:
 
 ### Notes
 
-Long-form notebooks documenting the workflow and lessons:
+Primary operational guide:
+
+- [notes/endnote_end_to_end_repair_guide.md](./notes/endnote_end_to_end_repair_guide.md)
+
+Supporting notebooks documenting the workflow and lessons:
 
 - [notes/endnote_library_rescue_for_ai.md](./notes/endnote_library_rescue_for_ai.md)
 - [notes/endnote_library_rescue_for_researchers.md](./notes/endnote_library_rescue_for_researchers.md)
@@ -36,7 +41,7 @@ Long-form notebooks documenting the workflow and lessons:
 
 ### Codex Skill
 
-A reusable Codex skill that encodes the repair workflow:
+A reusable Codex skill that encodes the full repair workflow:
 
 - [skills/endnote-library-rescue/SKILL.md](./skills/endnote-library-rescue/SKILL.md)
 
@@ -52,6 +57,22 @@ Ordered entrypoints for the repair flow:
 Shared helpers:
 
 - [scripts/endnote_rescue/common.py](./scripts/endnote_rescue/common.py)
+
+## Primary Guide
+
+If you only read one document, read:
+
+- [notes/endnote_end_to_end_repair_guide.md](./notes/endnote_end_to_end_repair_guide.md)
+
+It covers:
+
+- triage
+- audit
+- DOI-backed repair
+- non-DOI rescue
+- helper-index recovery
+- stale `sdb.eni` diagnosis
+- safe production replacement with attachment preservation
 
 ## Key Lessons
 
@@ -128,6 +149,16 @@ zsh scripts/04_refresh_endnote_ui_cache.sh \
   "My EndNote Library copy.Data"
 ```
 
+### Step 6. Replace the original safely when ready
+
+Do not replace the production library until the repaired copy has been audited, spot-checked, and, if needed, cache-refreshed.
+
+If the repaired copy only contains the fixed `.enl`, pair it with the original `.Data/` folder so attachments are preserved.
+
+The detailed replacement guidance is in:
+
+- [notes/endnote_end_to_end_repair_guide.md](./notes/endnote_end_to_end_repair_guide.md)
+
 ## Troubleshooting Summary
 
 ### `database is locked`
@@ -159,6 +190,13 @@ If they disagree, refresh the sidecar cache.
 - accept only exact title matches for non-DOI rescue
 - leave logs and audit artifacts outside version control
 
+## Living Test
+
+This repository also contains a minimal reproducible fixture and a living repair test:
+
+- [tests/README.md](./tests/README.md)
+- [scripts/05_make_test_fixture.py](./scripts/05_make_test_fixture.py)
+
 ## Why This Repo Exists
 
 This is not a general citation manager project. It is a distilled recovery method for a specific but common failure pattern:
@@ -168,4 +206,3 @@ This is not a general citation manager project. It is a distilled recovery metho
 - direct database repair is risky without EndNote-specific safeguards
 
 This repository captures a workflow that was tested on a real damaged library and reduced both structural instability and metadata corruption substantially.
-
