@@ -5,8 +5,19 @@
 *.Data
 *.eni
 
+# Keep the curated test fixture under version control
+!tests/
+!tests/fixture_case/
+!tests/fixture_case/Fixture EndNote Library.enl
+!tests/fixture_case/Fixture EndNote Library.Data/
+!tests/fixture_case/Fixture EndNote Library.Data/sdb/
+!tests/fixture_case/Fixture EndNote Library.Data/sdb/sdb.eni
+
 # Audit and experiment artifacts
 audit*/
+tests/fixture_case/audit_before/
+tests/fixture_case/audit_after_doi/
+tests/fixture_case/**/*.before_refresh
 
 # Python cache
 __pycache__/
