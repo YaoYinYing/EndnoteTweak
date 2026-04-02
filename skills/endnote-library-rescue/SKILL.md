@@ -1,6 +1,12 @@
 ---
 name: endnote-library-rescue
-description: Run an end-to-end recovery workflow for messy or unstable EndNote libraries on macOS: diagnose bad desktop behavior, audit a copied `.enl`, repair DOI-backed metadata, rescue non-DOI records conservatively, rebuild fragile helper indexes when bulk writes fail, refresh stale `sdb.eni` UI caches, and safely replace the original library while preserving attachments. Use when the goal is full-library recovery rather than manual GUI cleanup.
+description: >-
+  Run an end-to-end recovery workflow for messy or unstable EndNote libraries on
+  macOS: diagnose bad desktop behavior, audit a copied `.enl`, repair
+  DOI-backed metadata, rescue non-DOI records conservatively, rebuild fragile
+  helper indexes when bulk writes fail, refresh stale `sdb.eni` UI caches, and
+  safely replace the original library while preserving attachments. Use when the
+  goal is full-library recovery rather than manual GUI cleanup.
 ---
 
 # EndNote Library End-to-End Repair
