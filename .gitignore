@@ -1,0 +1,20 @@
+# EndNote libraries and sidecar data
+*.enl
+*.enlx
+*.Data/
+*.Data
+*.eni
+
+# Audit and experiment artifacts
+audit*/
+
+# Python cache
+__pycache__/
+scripts/__pycache__/
+*.pyc
+
+# OS noise
+.DS_Store
+
+# Optional local scratch
+tmp/
